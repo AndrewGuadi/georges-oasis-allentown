@@ -17,7 +17,11 @@
       {% endfor %}
     </nav>
     <div class="footer-bottom">
-      <p>© {{ current_year }} George’s Oasis. Come as you are.</p>
+      <p>
+        © {{ current_year }} George’s Oasis. Come as you are.<br>
+        Website designed, built, and maintained by
+        <a class="footer-credit-link" href="{{ external_links.website_credit }}" target="_blank" rel="noopener noreferrer" aria-label="Authentic Dynamics LLC (opens in a new tab)">Authentic Dynamics LLC</a>.
+      </p>
       <div class="footer-bottom-links">
         {{ external_action('table_reservation', 'Reserve a Table', '') }}
         <a href="{{ url_for('public.gatherings',_anchor='event-inquiry') }}">Group Inquiry</a>

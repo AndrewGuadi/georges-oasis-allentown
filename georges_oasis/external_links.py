@@ -3,6 +3,7 @@ EXTERNAL_LINKS = {
     "menus": "/food-and-ice-cream",
     "golf": "/mini-golf",
     "facebook": "https://www.facebook.com/GeorgesOasisRestaurant",
+    "website_credit": "https://www.authenticdynamics.com/",
     "hours": "/visit",
     "directions": "https://www.google.com/maps/search/?api=1&query=Georges+Oasis+2355+Schoenersville+Road+Allentown+PA",
     "food_ordering": "https://www.foodbooking.com/ordering/restaurant/menu?restaurant_uid=09ba3e4c-ea05-4d65-9653-b79805afb083",
