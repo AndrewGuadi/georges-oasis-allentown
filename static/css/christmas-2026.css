@@ -33,3 +33,18 @@
   .christmas-photos { grid-template-columns:repeat(2,1fr); }
   .christmas-photos a:first-child { grid-column:1/-1; }
 }
+
+.santa-inquiry {
+  max-width:860px; margin:32px auto 0; padding:clamp(16px,4vw,28px);
+  border:1px solid #d4c7aa; border-radius:12px; background:#fffaf0;
+  text-align:left; scroll-margin-top:110px;
+}
+.santa-inquiry h3 { font:700 30px/1.1 'Cormorant Garamond',Georgia,serif; margin-bottom:8px; }
+.santa-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:16px 0; }
+.santa-fields label { display:block; font-weight:700; }
+.santa-fields input {
+  box-sizing:border-box; width:100%; min-height:44px; padding:8px;
+  border:1px solid #627368; border-radius:6px; background:white; font-size:16px;
+}
+.santa-error { color:#852632; font-weight:700; }
+@media (max-width:560px) { .santa-fields { grid-template-columns:1fr; } }

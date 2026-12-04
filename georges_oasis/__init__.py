@@ -96,7 +96,7 @@ def create_app(test_config=None):
     @app.before_request
     def bounded_public_forms():
         from flask import request
-        if request.method == 'POST' and request.path == '/gatherings':
+        if request.method == 'POST' and request.path in ('/gatherings', '/'):
             request.max_content_length = 32 * 1024
         elif request.method == 'POST' and request.path == '/admin/login':
             request.max_content_length = 16 * 1024

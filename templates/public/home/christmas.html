@@ -7,7 +7,7 @@
       <p class="section-eyebrow">Christmas at George’s Oasis</p>
       <h2 id="christmas-title">Breakfast with<br>Santa &amp; Mrs. Claus</h2>
       <p class="christmas-date"><time datetime="2026-12-19">Saturday, December 19</time> · 9 AM–1 PM</p>
-      <p>Bring the family for breakfast and a photo with Santa and Mrs. Claus right here in our dining room.</p>
+      <p>$10 includes a hot chocolate, a cookie, and a picture with Santa.</p>
       <p>{{ business.address }} · {{ business.city }}</p>
       <div class="christmas-actions">
         <a class="btn btn-primary" href="{{ flyer }}">View full flyer</a>
@@ -20,6 +20,7 @@
            loading="lazy" alt="Open the full Breakfast with Santa and Mrs. Claus flyer">
     </a>
   </div>
+  {% include 'public/home/santa_inquiry.html' %}
   <h3 class="christmas-caption">All dressed up for Christmas</h3>
   {% else %}
   <h2 id="christmas-title">Christmas at George’s Oasis</h2>

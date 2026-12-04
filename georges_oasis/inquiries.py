@@ -21,6 +21,7 @@ from .services.turnstile import TurnstileUnavailable, verify_inquiry_challenge
 
 OCCASIONS = ["Birthday", "Family celebration", "Shower", "Company gathering", "Mini golf outing", "School trip", "Fundraiser", "Other", "Not sure yet"]
 INTERESTS = ["Dining", "Private space", "Mini golf", "Ice cream & desserts", "Not sure yet"]
+SANTA_OCCASION = "Breakfast with Santa & Mrs. Claus"
 FLEXIBILITY = ["Preferred date", "Flexible date", "Not sure yet"]
 EMAIL = re.compile(r"^[^\s@<>\r\n]+@[^\s@<>\r\n]+\.[^\s@<>\r\n]+$")
 
@@ -171,7 +172,7 @@ def authorize_receipt(inquiry):
         session["inquiry_receipts"] = (references + [inquiry.reference])[-20:]
 
 
-def submit_inquiry(values):
+def submit_inquiry(values, *, santa=False):
     errors = {}
     try:
         token = signer().loads(values["submission_token"],max_age=7200)
@@ -199,6 +200,17 @@ def submit_inquiry(values):
         errors["form"] = "We couldn’t accept this request. Please call us to discuss your event."
     if not 1 <= len(values["name"]) <= 100:
         errors["name"] = "Enter your name (up to 100 characters)."
+    if santa:
+        arrival = request.form.get("arrival_time", "")
+        if re.fullmatch(r"(?:09|1[0-2]):[0-5][0-9]", arrival):
+            hours, minutes = map(int, arrival.split(":"))
+            values["notes"] = f"Planned arrival: {hours}:{minutes:02d} {'AM' if hours < 12 else 'PM'} Eastern"
+        else:
+            errors["arrival_time"] = "Choose an arrival time from 9 AM to before 1 PM."
+        if not values["guest_count"]:
+            errors["guest_count"] = "Enter how many people are coming."
+        if not values["phone"]:
+            errors["phone"] = "Enter a phone number we can reach you on."
     email, phone = values["email"], values["phone"]
     valid_email = len(email) <= 254 and bool(EMAIL.fullmatch(email))
     valid_phone = 7 <= len(re.sub(r"\D", "", phone)) <= 15 and len(phone) <= 40 and not any(c in phone for c in "\r\n")
@@ -229,7 +241,7 @@ def submit_inquiry(values):
         values["interests"] = values["interests"] or ["Not sure yet"]
         if not values["notes"]:
             errors["notes"] = "Tell us how we can help."
-    if occasion not in OCCASIONS:
+    if occasion not in OCCASIONS and not (santa and occasion == SANTA_OCCASION):
         errors["occasion"] = "The event type wasn’t recognized. Review your request and send it again."
     guest_count = None
     if values["guest_count"]:
@@ -238,7 +250,7 @@ def submit_inquiry(values):
             if not 1 <= guest_count <= 10000:
                 raise ValueError()
         except ValueError:
-            errors["guest_count"] = "Enter a positive approximate guest count, or leave it blank."
+            errors["guest_count"] = "Enter a guest count between 1 and 10,000."
     preferred_date = None
     if values["preferred_date"]:
         try:

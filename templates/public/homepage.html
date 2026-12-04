@@ -32,6 +32,9 @@
 </div>
 {% endblock %}
 {% block scripts %}
+{% if santa_breakfast and config.TURNSTILE_SITE_KEY %}
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+{% endif %}
 <script src="{{ url_for('static', filename='js/plan-visit.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/hero-messages.js') }}" defer></script>
 {% if today_special %}<script src="{{ url_for('static', filename='js/today-special.js') }}" defer></script>{% endif %}
