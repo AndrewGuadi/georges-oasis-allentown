@@ -24,6 +24,26 @@ class HomepageReviewTest(unittest.TestCase):
             db.drop_all()
             db.engine.dispose()
 
+    def test_christmas_homepage_uses_eastern_cutoffs(self):
+        cases = [
+            ('2026-12-04T04:59:59+00:00', False, False),
+            ('2026-12-04T05:00:00+00:00', True, True),
+            ('2026-12-19T17:59:59+00:00', True, True),
+            ('2026-12-19T18:00:00+00:00', True, False),
+            ('2027-01-01T04:59:59+00:00', True, False),
+            ('2027-01-01T05:00:00+00:00', False, False),
+            ('2027-12-10T12:00:00+00:00', False, False),
+        ]
+        from georges_oasis.content import local_now
+        for instant, photos, event in cases:
+            now = local_now(datetime.fromisoformat(instant))
+            with self.subTest(instant=instant), patch('georges_oasis.public.routes.local_now', return_value=now):
+                html = self.client.get('/').get_data(as_text=True)
+                self.assertEqual('christmas-2026/booths.webp' in html, photos)
+                self.assertEqual('christmas-2026.css' in html, photos)
+                self.assertEqual('href="#christmas"' in html, event)
+                self.assertEqual('breakfast-with-santa.jpg' in html, event)
+
     def test_shared_offers_exclude_tuesday_and_unapproved_details(self):
         source = deepcopy(self.source)
         source['special_menus'] = []

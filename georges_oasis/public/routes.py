@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 from flask import current_app, abort, g, make_response, redirect, render_template, request, session, url_for
 from . import public_bp
 from .sitemap import PAGES, LEGACY
-from ..content import public_content, clock_time, money
+from ..content import LOCAL, local_now, public_content, clock_time, money
 from ..inquiries import INTERESTS, OCCASIONS, form_values, new_submission_token, submit_inquiry
 from ..models import db, homepage_promotions, current_promotions, Inquiry
 
@@ -15,7 +15,14 @@ def site_context():
 
 @public_bp.get("/")
 def home():
-    response = make_response(render_template("public/homepage.html",**homepage_promotions()))
+    now = local_now()
+    christmas = datetime(2026, 12, 4, tzinfo=LOCAL) <= now < datetime(2027, 1, 1, tzinfo=LOCAL)
+    response = make_response(render_template(
+        "public/homepage.html",
+        christmas=christmas,
+        santa_breakfast=christmas and now < datetime(2026, 12, 19, 13, tzinfo=LOCAL),
+        **homepage_promotions(),
+    ))
     response.headers['Cache-Control'] = 'no-cache'
     return response
 

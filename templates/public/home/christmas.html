@@ -1,0 +1,41 @@
+{% set folder = 'images/christmas-2026/' %}
+{% set flyer = url_for('static', filename=folder ~ 'breakfast-with-santa.jpg') %}
+<section id="christmas" aria-labelledby="christmas-title">
+  {% if santa_breakfast %}
+  <div class="christmas-invite">
+    <div>
+      <p class="section-eyebrow">Christmas at George’s Oasis</p>
+      <h2 id="christmas-title">Breakfast with<br>Santa &amp; Mrs. Claus</h2>
+      <p class="christmas-date"><time datetime="2026-12-19">Saturday, December 19</time> · 9 AM–1 PM</p>
+      <p>Bring the family for breakfast and a photo with Santa and Mrs. Claus right here in our dining room.</p>
+      <p>{{ business.address }} · {{ business.city }}</p>
+      <div class="christmas-actions">
+        <a class="btn btn-primary" href="{{ flyer }}">View full flyer</a>
+        <a href="{{ external_links.directions }}">Get directions</a>
+      </div>
+      <p>Questions? Call <a href="{{ business.phone_uri }}">{{ business.phone }}</a>.</p>
+    </div>
+    <a class="christmas-poster" href="{{ flyer }}">
+      <img src="{{ url_for('static', filename=folder ~ 'flyer.webp') }}" width="520" height="780"
+           loading="lazy" alt="Open the full Breakfast with Santa and Mrs. Claus flyer">
+    </a>
+  </div>
+  <h3 class="christmas-caption">All dressed up for Christmas</h3>
+  {% else %}
+  <h2 id="christmas-title">Christmas at George’s Oasis</h2>
+  <p>The lights are up and the booths are ready. Come share a meal with us this holiday season.</p>
+  <a href="{{ url_for('public.visit') }}">Plan your visit</a>
+  {% endif %}
+  <div class="christmas-photos">
+    {% for name, description in [
+      ('booths', 'Christmas lights along the dining room booths'),
+      ('tree', 'A lit Christmas tree beside the entry bench'),
+      ('noel', 'A wooden Noel sign surrounded by greenery'),
+      ('garland', 'Garland and red birdhouses beside the booths'),
+      ('counter', 'Holiday decorations at the restaurant counter')
+    ] %}
+    {% set photo = url_for('static', filename=folder ~ name ~ '.webp') %}
+    <a href="{{ photo }}"><img src="{{ photo }}" width="800" height="533" loading="lazy" alt="{{ description }} (view larger)"></a>
+    {% endfor %}
+  </div>
+</section>
