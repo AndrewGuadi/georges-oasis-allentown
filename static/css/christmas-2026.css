@@ -1,0 +1,97 @@
+.christmas-notice {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:center;
+  gap:2px 16px; min-height:44px; padding:9px 16px; text-align:center;
+  background:#852632; color:#fff9e9; font-size:15px;
+}
+.christmas-notice > span { color:#ffe6aa; text-decoration:underline; text-underline-offset:3px; }
+#christmas {
+  max-width:1120px; margin:auto; padding:clamp(32px,5vw,68px) 22px;
+  scroll-margin-top:110px; text-align:center; line-height:1.6;
+}
+#christmas h2 {
+  font:700 clamp(36px,5vw,68px)/1 'Cormorant Garamond',Georgia,serif;
+  margin:12px 0 18px;
+}
+#christmas .section-eyebrow { text-transform:uppercase; color:#852632; }
+#christmas p + p { margin-top:10px; }
+#christmas a:not(.btn) { text-decoration:underline; text-underline-offset:4px; }
+.christmas-invite {
+  display:grid; grid-template-columns:minmax(0,520px) minmax(200px,260px);
+  gap:clamp(24px,6vw,80px); justify-content:center; align-items:center; text-align:left;
+}
+.christmas-date { color:#852632; font-weight:900; font-size:clamp(18px,2vw,22px); }
+.christmas-actions { display:flex; align-items:center; gap:8px 24px; flex-wrap:wrap; margin:22px 0 12px; font-weight:700; }
+.christmas-actions a { display:inline-flex; align-items:center; min-height:44px; }
+.christmas-poster { max-width:260px; box-shadow:0 8px 24px #39271730; }
+.christmas-caption { margin-top:36px; font:400 25px/1.4 'Kaushan Script',cursive; }
+.christmas-photos { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-top:18px; }
+#christmas img { display:block; width:100%; height:auto; border-radius:6px; }
+@media (max-width:700px) {
+  .christmas-invite { grid-template-columns:1fr; text-align:center; }
+  .christmas-actions { justify-content:center; }
+  .christmas-poster { justify-self:center; }
+  .christmas-photos { grid-template-columns:repeat(2,1fr); }
+  .christmas-photos a:first-child { grid-column:1/-1; }
+}
+
+.santa-dialog {
+  color:#173d30;
+  background:#fffaf0;
+  border:1px solid #d4c7aa;
+  border-radius:16px;
+  line-height:1.5;
+}
+.santa-dialog[open]:not(:modal) {
+  position:static;
+  width:100%;
+  max-width:860px;
+  margin:32px auto 0;
+}
+.santa-dialog:modal {
+  position:fixed;
+  inset:0;
+  margin:auto;
+  padding:0;
+  width:min(540px,calc(100% - 24px));
+  max-height:calc(100dvh - 24px);
+  overflow:auto;
+  overscroll-behavior:contain;
+  box-shadow:0 16px 64px #031b1a66;
+}
+.santa-dialog::backdrop { background:#031b1abf; }
+body:has(.santa-dialog:modal) { overflow:hidden; }
+.santa-close {
+  position:absolute;
+  top:8px;
+  right:8px;
+  width:44px;
+  height:44px;
+  border-radius:50%;
+  color:#173d30;
+  background:#f3ead6;
+  font-size:26px;
+  line-height:1;
+}
+.santa-inquiry {
+  padding:clamp(18px,4vw,28px);
+  text-align:left;
+  scroll-margin-top:110px;
+}
+.santa-inquiry .section-eyebrow { padding-right:36px; }
+.santa-inquiry h3 {
+  font:700 clamp(28px,5vw,38px)/1.1 'Cormorant Garamond',Georgia,serif;
+  margin:8px 0;
+}
+.santa-inquiry .btn { min-height:44px; }
+.santa-inquiry .cf-turnstile { margin-bottom:12px; }
+.santa-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:16px 0; }
+.santa-fields label { display:block; font-weight:700; }
+.santa-fields input {
+  box-sizing:border-box; width:100%; min-width:0; min-height:44px; padding:8px;
+  border:1px solid #627368; border-radius:6px; background:white; font-size:16px;
+}
+.santa-error { color:#852632; font-weight:700; }
+@media (max-width:560px) {
+  .santa-fields { grid-template-columns:minmax(0,1fr); }
+  .santa-inquiry .btn { width:100%; }
+}

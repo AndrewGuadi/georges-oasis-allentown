@@ -38,7 +38,7 @@ def configure_security(app):
             scripts.append(tag)
             images.extend((tag, analytics))
             connections.extend((tag, analytics, "https://*.google.com"))
-        if request.endpoint == "public.gatherings" and app.config["TURNSTILE_SITE_KEY"]:
+        if (request.endpoint == "public.gatherings" or g.get("santa_inquiry")) and app.config["TURNSTILE_SITE_KEY"]:
             scripts.append(TURNSTILE_ORIGIN)
             frames.append(TURNSTILE_ORIGIN)
         response.headers.setdefault("Content-Security-Policy", "; ".join((

@@ -2,8 +2,8 @@ from datetime import datetime, timezone
 from flask import current_app, abort, g, make_response, redirect, render_template, request, session, url_for
 from . import public_bp
 from .sitemap import PAGES, LEGACY
-from ..content import public_content, clock_time, money
-from ..inquiries import INTERESTS, OCCASIONS, form_values, new_submission_token, submit_inquiry
+from ..content import LOCAL, local_now, public_content, clock_time, money
+from ..inquiries import INTERESTS, OCCASIONS, SANTA_OCCASION, form_values, new_submission_token, submit_inquiry
 from ..models import db, homepage_promotions, current_promotions, Inquiry
 
 public_bp.add_app_template_filter(money, 'money')
@@ -13,10 +13,38 @@ public_bp.add_app_template_filter(clock_time, 'clock_time')
 def site_context():
     return {"site_pages":PAGES,"current_year":datetime.now(timezone.utc).year,**public_content()}
 
-@public_bp.get("/")
+@public_bp.route("/", methods=["GET", "POST"])
 def home():
-    response = make_response(render_template("public/homepage.html",**homepage_promotions()))
-    response.headers['Cache-Control'] = 'no-cache'
+    now = local_now()
+    christmas = datetime(2026, 12, 4, tzinfo=LOCAL) <= now < datetime(2027, 1, 1, tzinfo=LOCAL)
+    santa = christmas and now < datetime(2026, 12, 19, 13, tzinfo=LOCAL)
+    g.santa_inquiry = santa
+    values, errors, status = {}, {}, 200
+    if request.method == "POST":
+        if not santa:
+            abort(404)
+        values = form_values()
+        values.update(
+            inquiry_type="event", occasion=SANTA_OCCASION, contact_method="phone",
+            email="", preferred_date="2026-12-19", date_flexibility="Preferred date",
+            interests=[], notes="", arrival_time=request.form.get("arrival_time", ""),
+        )
+        inquiry, errors, status = submit_inquiry(values, santa=True)
+        if inquiry:
+            return redirect(url_for('public.inquiry_received', reference=inquiry.reference), code=303)
+    if santa:
+        if not values.get("submission_token") or g.get("inquiry_form_result") == "session_expired":
+            values["submission_token"] = new_submission_token()
+    response = make_response(render_template(
+        "public/homepage.html",
+        christmas=christmas,
+        santa_breakfast=santa,
+        santa_values=values, santa_errors=errors,
+        **homepage_promotions(),
+    ), status)
+    response.headers['Cache-Control'] = 'no-store' if santa else 'no-cache'
+    if status == 429:
+        response.headers['Retry-After'] = '900'
     return response
 
 def page_view(page):
@@ -79,7 +107,7 @@ def inquiry_received(reference):
     if reference in pending:
         g.inquiry_form_result = "saved"
         session["analytics_inquiry_receipts"] = [item for item in pending if item != reference]
-    response = make_response(render_template('public/inquiry_received.html',reference=reference, customer_notification_state=inquiry.customer_notification_state))
+    response = make_response(render_template('public/inquiry_received.html',reference=reference, customer_notification_state=inquiry.customer_notification_state, santa=inquiry.occasion == SANTA_OCCASION))
     response.headers['X-Robots-Tag'] = 'noindex, nofollow'
     response.headers['Cache-Control'] = 'no-store'
     return response

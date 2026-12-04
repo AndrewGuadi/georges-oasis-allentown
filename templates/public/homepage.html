@@ -4,13 +4,21 @@
 {% block title %}George’s Oasis | Restaurant, Ice Cream & Mini Golf in Allentown{% endblock %}
 {% block stylesheets %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/homepage.bundle.css') }}">
+{% if christmas %}<link rel="stylesheet" href="{{ url_for('static', filename='css/christmas-2026.css') }}">{% endif %}
 {% endblock %}
 {% block content %}
 <div class="homepage-design">
+  {% if santa_breakfast %}
+  <a class="christmas-notice" href="#christmas">
+    <strong>Breakfast with Santa &amp; Mrs. Claus</strong>
+    <span>Dec 19 · 9 AM–1 PM <span aria-hidden="true">↓</span></span>
+  </a>
+  {% endif %}
   {% include 'public/home/hero.html' %}
   {% include 'public/home/plan_visit.html' %}
   {% if today_special %}{% include 'public/home/today_special.html' %}{% endif %}
   {% include 'public/home/quick_hours.html' %}
+  {% if christmas %}{% include 'public/home/christmas.html' %}{% endif %}
   {% include 'public/home/burger.html' %}
   {% include 'public/home/ice_cream.html' %}
   {% include 'public/home/food_gallery.html' %}
@@ -24,6 +32,12 @@
 </div>
 {% endblock %}
 {% block scripts %}
+{% if santa_breakfast %}
+<script src="{{ url_for('static', filename='js/santa-inquiry.js') }}" defer></script>
+{% endif %}
+{% if santa_breakfast and config.TURNSTILE_SITE_KEY %}
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+{% endif %}
 <script src="{{ url_for('static', filename='js/plan-visit.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/hero-messages.js') }}" defer></script>
 {% if today_special %}<script src="{{ url_for('static', filename='js/today-special.js') }}" defer></script>{% endif %}
