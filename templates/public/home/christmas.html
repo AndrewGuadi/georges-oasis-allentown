@@ -10,7 +10,8 @@
       <p>$10 includes a hot chocolate, a cookie, and a picture with Santa.</p>
       <p>{{ business.address }} · {{ business.city }}</p>
       <div class="christmas-actions">
-        <a class="btn btn-primary" href="{{ flyer }}">View full flyer</a>
+        <a class="btn btn-primary" id="santa-inquiry-trigger" href="#santa-inquiry">Send an inquiry</a>
+        <a href="{{ flyer }}">View full flyer</a>
         <a href="{{ external_links.directions }}">Get directions</a>
       </div>
       <p>Questions? Call <a href="{{ business.phone_uri }}">{{ business.phone }}</a>.</p>

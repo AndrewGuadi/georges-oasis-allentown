@@ -34,17 +34,64 @@
   .christmas-photos a:first-child { grid-column:1/-1; }
 }
 
-.santa-inquiry {
-  max-width:860px; margin:32px auto 0; padding:clamp(16px,4vw,28px);
-  border:1px solid #d4c7aa; border-radius:12px; background:#fffaf0;
-  text-align:left; scroll-margin-top:110px;
+.santa-dialog {
+  color:#173d30;
+  background:#fffaf0;
+  border:1px solid #d4c7aa;
+  border-radius:16px;
+  line-height:1.5;
 }
-.santa-inquiry h3 { font:700 30px/1.1 'Cormorant Garamond',Georgia,serif; margin-bottom:8px; }
+.santa-dialog[open]:not(:modal) {
+  position:static;
+  width:100%;
+  max-width:860px;
+  margin:32px auto 0;
+}
+.santa-dialog:modal {
+  position:fixed;
+  inset:0;
+  margin:auto;
+  padding:0;
+  width:min(540px,calc(100% - 24px));
+  max-height:calc(100dvh - 24px);
+  overflow:auto;
+  overscroll-behavior:contain;
+  box-shadow:0 16px 64px #031b1a66;
+}
+.santa-dialog::backdrop { background:#031b1abf; }
+body:has(.santa-dialog:modal) { overflow:hidden; }
+.santa-close {
+  position:absolute;
+  top:8px;
+  right:8px;
+  width:44px;
+  height:44px;
+  border-radius:50%;
+  color:#173d30;
+  background:#f3ead6;
+  font-size:26px;
+  line-height:1;
+}
+.santa-inquiry {
+  padding:clamp(18px,4vw,28px);
+  text-align:left;
+  scroll-margin-top:110px;
+}
+.santa-inquiry .section-eyebrow { padding-right:36px; }
+.santa-inquiry h3 {
+  font:700 clamp(28px,5vw,38px)/1.1 'Cormorant Garamond',Georgia,serif;
+  margin:8px 0;
+}
+.santa-inquiry .btn { min-height:44px; }
+.santa-inquiry .cf-turnstile { margin-bottom:12px; }
 .santa-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:16px 0; }
 .santa-fields label { display:block; font-weight:700; }
 .santa-fields input {
-  box-sizing:border-box; width:100%; min-height:44px; padding:8px;
+  box-sizing:border-box; width:100%; min-width:0; min-height:44px; padding:8px;
   border:1px solid #627368; border-radius:6px; background:white; font-size:16px;
 }
 .santa-error { color:#852632; font-weight:700; }
-@media (max-width:560px) { .santa-fields { grid-template-columns:1fr; } }
+@media (max-width:560px) {
+  .santa-fields { grid-template-columns:minmax(0,1fr); }
+  .santa-inquiry .btn { width:100%; }
+}
