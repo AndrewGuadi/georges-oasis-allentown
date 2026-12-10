@@ -8,10 +8,10 @@
 {% endblock %}
 {% block content %}
 <div class="homepage-design">
-  {% if santa_breakfast %}
+  {% if santa_lunch %}
   <a class="christmas-notice" href="#christmas">
-    <strong>Breakfast with Santa &amp; Mrs. Claus</strong>
-    <span>Dec 19 · 9 AM–1 PM <span aria-hidden="true">↓</span></span>
+    <strong>Lunch with Santa &amp; Mrs. Claus</strong>
+    <span>Dec 19 · 1–4 PM <span aria-hidden="true">↓</span></span>
   </a>
   {% endif %}
   {% include 'public/home/hero.html' %}
@@ -32,10 +32,10 @@
 </div>
 {% endblock %}
 {% block scripts %}
-{% if santa_breakfast %}
+{% if santa_lunch %}
 <script src="{{ url_for('static', filename='js/santa-inquiry.js') }}" defer></script>
 {% endif %}
-{% if santa_breakfast and config.TURNSTILE_SITE_KEY %}
+{% if santa_lunch and config.TURNSTILE_SITE_KEY %}
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 {% endif %}
 <script src="{{ url_for('static', filename='js/plan-visit.js') }}" defer></script>

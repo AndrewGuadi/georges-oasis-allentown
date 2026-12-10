@@ -5,8 +5,8 @@ from copy import deepcopy
 from datetime import datetime
 from unittest.mock import patch
 from georges_oasis import create_app
-from georges_oasis.content import load_content, public_content, service_status
-from georges_oasis.models import db
+from georges_oasis.content import load_content, local_now, public_content, service_status
+from georges_oasis.models import Inquiry, db
 from georges_oasis.public.sitemap import PAGES
 
 
@@ -28,13 +28,13 @@ class HomepageReviewTest(unittest.TestCase):
         cases = [
             ('2026-12-04T04:59:59+00:00', False, False),
             ('2026-12-04T05:00:00+00:00', True, True),
-            ('2026-12-19T17:59:59+00:00', True, True),
-            ('2026-12-19T18:00:00+00:00', True, False),
+            ('2026-12-19T18:00:00+00:00', True, True),
+            ('2026-12-19T20:59:59+00:00', True, True),
+            ('2026-12-19T21:00:00+00:00', True, False),
             ('2027-01-01T04:59:59+00:00', True, False),
             ('2027-01-01T05:00:00+00:00', False, False),
             ('2027-12-10T12:00:00+00:00', False, False),
         ]
-        from georges_oasis.content import local_now
         for instant, photos, event in cases:
             now = local_now(datetime.fromisoformat(instant))
             with self.subTest(instant=instant), patch('georges_oasis.public.routes.local_now', return_value=now):
@@ -42,7 +42,46 @@ class HomepageReviewTest(unittest.TestCase):
                 self.assertEqual('christmas-2026/booths.webp' in html, photos)
                 self.assertEqual('christmas-2026.css' in html, photos)
                 self.assertEqual('href="#christmas"' in html, event)
-                self.assertEqual('breakfast-with-santa.jpg' in html, event)
+                self.assertEqual('lunch-with-santa.webp' in html, event)
+
+    def test_santa_lunch_reservation_validates_arrival_and_notifies_staff(self):
+        self.app.config["INQUIRY_RECIPIENT"] = "staff@example.test"
+        now = local_now(datetime.fromisoformat("2026-12-10T18:00:00+00:00"))
+        with (
+            patch("georges_oasis.public.routes.local_now", return_value=now),
+            patch("georges_oasis.inquiries.local_now", return_value=now),
+            patch("georges_oasis.inquiries.send_staff_email") as send_email,
+        ):
+            html = self.client.get("/").get_data(as_text=True)
+            self.assertIn("first five confirmed reservations", html)
+            self.assertIn('min="13:00" max="15:59"', html)
+            form = {
+                key: re.search(rf'name="{key}" value="([^"]+)"', html).group(1)
+                for key in ("csrf_token", "submission_token")
+            }
+            form.update(name="Test Guest", phone="6105550123", guest_count="3")
+            for arrival in ("12:59", "16:00"):
+                rejected = self.client.post("/", data=form | {"arrival_time": arrival})
+                self.assertEqual(rejected.status_code, 400)
+                self.assertIn("Choose an arrival time from 1 PM", rejected.get_data(as_text=True))
+            send_email.assert_not_called()
+
+            valid_form = form | {"arrival_time": "15:59"}
+            submitted = self.client.post("/", data=valid_form)
+            self.assertEqual(submitted.status_code, 303)
+            self.assertEqual(self.client.post("/", data=valid_form).location, submitted.location)
+            receipt = self.client.get(submitted.location).get_data(as_text=True)
+            self.assertIn("We received your reservation request.", receipt)
+
+            send_email.assert_called_once()
+            subject, body = send_email.call_args.args
+            self.assertIn("Lunch with Santa reservation request", subject)
+            self.assertIn("Planned arrival: 3:59 PM Eastern", body)
+            with self.app.app_context():
+                reservation = db.session.execute(db.select(Inquiry)).scalar_one()
+                self.assertEqual(reservation.guest_count, 3)
+                self.assertEqual(reservation.phone, "6105550123")
+                self.assertEqual(reservation.notification_state, "sent")
 
     def test_shared_offers_exclude_tuesday_and_unapproved_details(self):
         source = deepcopy(self.source)

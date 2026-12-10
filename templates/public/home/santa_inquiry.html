@@ -1,9 +1,9 @@
 <dialog id="santa-dialog" class="santa-dialog" aria-labelledby="santa-inquiry-title" open>
-  <button type="button" class="santa-close" aria-label="Close inquiry form" hidden>×</button>
+  <button type="button" class="santa-close" aria-label="Close reservation form" hidden>×</button>
   <form id="santa-inquiry" class="santa-inquiry" method="post" action="{{ url_for('public.home', _anchor='santa-inquiry') }}">
-    <p class="section-eyebrow">December 19 · 9 AM–1 PM</p>
-    <h3 id="santa-inquiry-title">Breakfast with Santa</h3>
-    <p>We’ll call you to follow up. Sending this form does not confirm a booking.</p>
+    <p class="section-eyebrow">December 19 · 1–4 PM</p>
+    <h3 id="santa-inquiry-title">Lunch with Santa</h3>
+    <p>Share your party size and preferred arrival time. We’ll call you to confirm availability.</p>
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="submission_token" value="{{ santa_values.submission_token }}">
     <div hidden><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
@@ -13,12 +13,13 @@
         ('name', 'Name', 'text', 'autocomplete=name maxlength=100'),
         ('phone', 'Phone number', 'tel', 'autocomplete=tel maxlength=40'),
         ('guest_count', 'How many people are coming?', 'number', 'min=1 max=10000 step=1'),
-        ('arrival_time', 'Planned arrival time (Eastern)', 'time', 'min=09:00 max=12:59')
+        ('arrival_time', 'Planned arrival time (Eastern)', 'time', '')
       ] %}
       <div>
         <label for="santa-{{ field }}">{{ label }}</label>
         <input id="santa-{{ field }}" name="{{ field }}" type="{{ type }}" {{ attributes }}
                value="{{ santa_values.get(field, '') }}" required
+               {% if field == 'arrival_time' %}min="{{ santa_arrival_min }}" max="{{ santa_arrival_max }}"{% endif %}
                {% if santa_errors.get(field) %}aria-invalid="true" aria-describedby="santa-{{ field }}-error"{% endif %}>
         {% if santa_errors.get(field) %}<p class="santa-error" id="santa-{{ field }}-error" role="alert">{{ santa_errors[field] }}</p>{% endif %}
       </div>
@@ -26,8 +27,8 @@
     </div>
     {% if config.TURNSTILE_SITE_KEY %}
     <div class="cf-turnstile" data-sitekey="{{ config.TURNSTILE_SITE_KEY }}" data-action="gatherings_inquiry" data-appearance="interaction-only" data-size="compact"></div>
-    <noscript><p>Enable JavaScript to send an inquiry, or call <a href="{{ business.phone_uri }}">{{ business.phone }}</a>.</p></noscript>
+    <noscript><p>Enable JavaScript to request a reservation, or call <a href="{{ business.phone_uri }}">{{ business.phone }}</a>.</p></noscript>
     {% endif %}
-    <button type="submit" class="btn btn-primary">Send inquiry</button>
+    <button type="submit" class="btn btn-primary">Send reservation request</button>
   </form>
 </dialog>

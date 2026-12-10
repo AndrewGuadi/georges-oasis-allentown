@@ -1,10 +1,16 @@
-from datetime import datetime, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from flask import current_app, abort, g, make_response, redirect, render_template, request, session, url_for
 from . import public_bp
 from .sitemap import PAGES, LEGACY
 from ..content import LOCAL, local_now, public_content, clock_time, money
-from ..inquiries import INTERESTS, OCCASIONS, SANTA_OCCASION, form_values, new_submission_token, submit_inquiry
+from ..inquiries import (
+    INTERESTS, OCCASIONS, SANTA_ARRIVAL_END, SANTA_ARRIVAL_START, SANTA_OCCASION,
+    form_values, new_submission_token, submit_inquiry,
+)
 from ..models import db, homepage_promotions, current_promotions, Inquiry
+
+SANTA_DATE = date(2026, 12, 19)
+SANTA_END = datetime.combine(SANTA_DATE, time.fromisoformat(SANTA_ARRIVAL_END), tzinfo=LOCAL)
 
 public_bp.add_app_template_filter(money, 'money')
 public_bp.add_app_template_filter(clock_time, 'clock_time')
@@ -17,7 +23,7 @@ def site_context():
 def home():
     now = local_now()
     christmas = datetime(2026, 12, 4, tzinfo=LOCAL) <= now < datetime(2027, 1, 1, tzinfo=LOCAL)
-    santa = christmas and now < datetime(2026, 12, 19, 13, tzinfo=LOCAL)
+    santa = christmas and now < SANTA_END
     g.santa_inquiry = santa
     values, errors, status = {}, {}, 200
     if request.method == "POST":
@@ -26,7 +32,7 @@ def home():
         values = form_values()
         values.update(
             inquiry_type="event", occasion=SANTA_OCCASION, contact_method="phone",
-            email="", preferred_date="2026-12-19", date_flexibility="Preferred date",
+            email="", preferred_date=SANTA_DATE.isoformat(), date_flexibility="Preferred date",
             interests=[], notes="", arrival_time=request.form.get("arrival_time", ""),
         )
         inquiry, errors, status = submit_inquiry(values, santa=True)
@@ -38,7 +44,9 @@ def home():
     response = make_response(render_template(
         "public/homepage.html",
         christmas=christmas,
-        santa_breakfast=santa,
+        santa_lunch=santa,
+        santa_arrival_min=SANTA_ARRIVAL_START,
+        santa_arrival_max=(SANTA_END - timedelta(minutes=1)).strftime("%H:%M"),
         santa_values=values, santa_errors=errors,
         **homepage_promotions(),
     ), status)
@@ -107,7 +115,7 @@ def inquiry_received(reference):
     if reference in pending:
         g.inquiry_form_result = "saved"
         session["analytics_inquiry_receipts"] = [item for item in pending if item != reference]
-    response = make_response(render_template('public/inquiry_received.html',reference=reference, customer_notification_state=inquiry.customer_notification_state, santa=inquiry.occasion == SANTA_OCCASION))
+    response = make_response(render_template('public/inquiry_received.html',reference=reference, customer_notification_state=inquiry.customer_notification_state, santa=inquiry.occasion in (SANTA_OCCASION, "Breakfast with Santa & Mrs. Claus")))
     response.headers['X-Robots-Tag'] = 'noindex, nofollow'
     response.headers['Cache-Control'] = 'no-store'
     return response
