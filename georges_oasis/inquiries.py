@@ -21,7 +21,9 @@ from .services.turnstile import TurnstileUnavailable, verify_inquiry_challenge
 
 OCCASIONS = ["Birthday", "Family celebration", "Shower", "Company gathering", "Mini golf outing", "School trip", "Fundraiser", "Other", "Not sure yet"]
 INTERESTS = ["Dining", "Private space", "Mini golf", "Ice cream & desserts", "Not sure yet"]
-SANTA_OCCASION = "Breakfast with Santa & Mrs. Claus"
+SANTA_OCCASION = "Lunch with Santa & Mrs. Claus"
+SANTA_ARRIVAL_START = "13:00"
+SANTA_ARRIVAL_END = "16:00"
 FLEXIBILITY = ["Preferred date", "Flexible date", "Not sure yet"]
 EMAIL = re.compile(r"^[^\s@<>\r\n]+@[^\s@<>\r\n]+\.[^\s@<>\r\n]+$")
 
@@ -119,8 +121,10 @@ def deliver_notification(inquiry):
         f'Customer message:\n{customer_message}\n\n'
         f'{inbox}\n\nThis inquiry does not confirm a booking.'
     )
+    subject = (f'Lunch with Santa reservation request {inquiry.reference}'
+               if inquiry.occasion == SANTA_OCCASION else f'Oasis inquiry {inquiry.reference}')
     send_staff_email(
-        f'Oasis inquiry {inquiry.reference}', body,
+        subject, body,
         reference=inquiry.reference, inbox_url=inbox_url,
         details=details, customer_message=customer_message,
     )
@@ -202,11 +206,12 @@ def submit_inquiry(values, *, santa=False):
         errors["name"] = "Enter your name (up to 100 characters)."
     if santa:
         arrival = request.form.get("arrival_time", "")
-        if re.fullmatch(r"(?:09|1[0-2]):[0-5][0-9]", arrival):
+        if (re.fullmatch(r"[0-2][0-9]:[0-5][0-9]", arrival)
+                and SANTA_ARRIVAL_START <= arrival < SANTA_ARRIVAL_END):
             hours, minutes = map(int, arrival.split(":"))
-            values["notes"] = f"Planned arrival: {hours}:{minutes:02d} {'AM' if hours < 12 else 'PM'} Eastern"
+            values["notes"] = f"Planned arrival: {hours - 12}:{minutes:02d} PM Eastern"
         else:
-            errors["arrival_time"] = "Choose an arrival time from 9 AM to before 1 PM."
+            errors["arrival_time"] = "Choose an arrival time from 1 PM to before 4 PM Eastern."
         if not values["guest_count"]:
             errors["guest_count"] = "Enter how many people are coming."
         if not values["phone"]:

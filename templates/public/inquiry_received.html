@@ -5,9 +5,9 @@
 <section class="receipt page-shell">
   <span class="receipt-mark" aria-hidden="true">✓</span>
   <p class="section-eyebrow">Thanks for thinking of the Oasis</p>
-  <h1>We received your inquiry.</h1>
+  <h1>{{ "We received your reservation request." if santa else "We received your inquiry." }}</h1>
   {% if santa %}
-  <p>Thanks for asking about Breakfast with Santa. We’ll call you to follow up. Keep your reference handy if you call us.</p>
+  <p>Thanks for reaching out about Santa’s visit. We’ll call you to confirm availability. Keep your reference handy if you call us.</p>
   {% else %}
   <p>We’ll review the details and contact you to talk through availability and pricing. Keep your reference handy if you call.</p>
   {% endif %}

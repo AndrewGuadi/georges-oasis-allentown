@@ -1,24 +1,25 @@
 {% set folder = 'images/christmas-2026/' %}
-{% set flyer = url_for('static', filename=folder ~ 'breakfast-with-santa.jpg') %}
+{% set flyer = url_for('static', filename=folder ~ 'lunch-with-santa.webp') %}
 <section id="christmas" aria-labelledby="christmas-title">
-  {% if santa_breakfast %}
+  {% if santa_lunch %}
   <div class="christmas-invite">
     <div>
       <p class="section-eyebrow">Christmas at George’s Oasis</p>
-      <h2 id="christmas-title">Breakfast with<br>Santa &amp; Mrs. Claus</h2>
-      <p class="christmas-date"><time datetime="2026-12-19">Saturday, December 19</time> · 9 AM–1 PM</p>
-      <p>$10 includes a hot chocolate, a cookie, and a picture with Santa.</p>
+      <h2 id="christmas-title">Lunch with<br>Santa &amp; Mrs. Claus</h2>
+      <p class="christmas-date"><time datetime="2026-12-19">Saturday, December 19</time> · 1–4 PM</p>
+      <p>The $10 Santa photo package includes hot chocolate, a cookie, and a picture with Santa.</p>
+      <p><strong>The first five confirmed reservations get a free Oasis T-shirt!</strong></p>
       <p>{{ business.address }} · {{ business.city }}</p>
       <div class="christmas-actions">
-        <a class="btn btn-primary" id="santa-inquiry-trigger" href="#santa-inquiry">Send an inquiry</a>
+        <a class="btn btn-primary" id="santa-inquiry-trigger" href="#santa-inquiry">Request a reservation</a>
         <a href="{{ flyer }}">View full flyer</a>
         <a href="{{ external_links.directions }}">Get directions</a>
       </div>
       <p>Questions? Call <a href="{{ business.phone_uri }}">{{ business.phone }}</a>.</p>
     </div>
     <a class="christmas-poster" href="{{ flyer }}">
-      <img src="{{ url_for('static', filename=folder ~ 'flyer.webp') }}" width="520" height="780"
-           loading="lazy" alt="Open the full Breakfast with Santa and Mrs. Claus flyer">
+      <img src="{{ url_for('static', filename=folder ~ 'lunch-flyer.webp') }}" width="520" height="780"
+           loading="lazy" alt="Open the full Lunch with Santa and Mrs. Claus flyer">
     </a>
   </div>
   {% include 'public/home/santa_inquiry.html' %}
