@@ -22,8 +22,8 @@
       "name": "Restaurant hours",
       "metadata": {
         "status": "approved",
-        "source": "User-provided OASIS_RESTAURANT_HOURS_V3 flyer",
-        "reviewed_at": "2026-11-15",
+        "source": "OASIS_RESTAURANT_HOURS_V3 flyer and George Sitaras’s December 15, 2026 winter hours update",
+        "reviewed_at": "2026-12-15",
         "valid_from": null,
         "valid_until": null
       },
@@ -37,7 +37,7 @@
         "1": [
           [
             "07:00",
-            "19:30"
+            "15:00"
           ]
         ],
         "2": [
@@ -71,7 +71,7 @@
       "cutoff_minutes": null,
       "breakfast_cutoff": null,
       "note": "View restaurant hours.",
-      "schedule_note": "On Fridays and Saturdays, the kitchen closes 30 minutes before the restaurant, and ice cream and desserts are available until closing."
+      "schedule_note": "Winter hours: Tuesdays close at 3 PM. On Fridays and Saturdays, the kitchen closes 30 minutes before the restaurant, and ice cream and desserts are available until closing."
     },
     {
       "key": "golf",

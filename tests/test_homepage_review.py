@@ -169,13 +169,18 @@ class HomepageReviewTest(unittest.TestCase):
         self.assertNotIn('dinner', [service['key'] for service in self.source['services']])
         self.assertEqual(restaurant['weekly'], {
             '0': [['07:00', '15:00']],
-            '1': [['07:00', '19:30']],
+            '1': [['07:00', '15:00']],
             '2': [['07:00', '19:30']],
             '3': [['07:00', '19:30']],
             '4': [['07:00', '20:00']],
             '5': [['08:00', '20:00']],
             '6': [],
         })
+        before_tuesday_close = service_status(restaurant, datetime.fromisoformat('2026-12-15T14:59:00-05:00'))
+        at_tuesday_close = service_status(restaurant, datetime.fromisoformat('2026-12-15T15:00:00-05:00'))
+        self.assertEqual(before_tuesday_close['state'], 'open')
+        self.assertEqual(before_tuesday_close['note'], 'Until 3:00 PM Eastern')
+        self.assertEqual(at_tuesday_close['state'], 'closed')
         for date in ('2026-11-13', '2026-11-14'):
             with self.subTest(date=date):
                 after_cutoff = datetime.fromisoformat(f'{date}T19:30:00-05:00')
@@ -187,7 +192,9 @@ class HomepageReviewTest(unittest.TestCase):
                 response = self.client.get(path)
                 self.assertEqual(response.status_code, 200)
                 html = response.get_data(as_text=True)
-                self.assertIn(restaurant['schedule_note'], html.split(hours_markup, 1)[1])
+                hours = html.split(hours_markup, 1)[1]
+                self.assertIn(restaurant['schedule_note'], hours)
+                self.assertRegex(hours, r'Tuesday</(?:dt|th)>\s*<(?:dd|td)>7 AM–3 PM')
                 self.assertNotIn('dinner-hours', html)
         menu = self.client.get('/food-and-ice-cream').get_data(as_text=True)
         self.assertNotIn('restaurant and dinner hours separately', menu)
