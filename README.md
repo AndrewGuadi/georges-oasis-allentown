@@ -121,3 +121,16 @@ It processes up to 100 eligible jobs and exits. Failed deliveries retain their r
 Staff alerts, customer acknowledgments and delivery-test emails share branded HTML templates under `templates/emails/`, with a plain-text alternative. They use the site’s green, cream and gold palette, a text wordmark, system fonts and a fluid table layout; no remote images or fonts are required. Staff alerts include a dashboard button when `STAFF_BASE_URL` is valid, or sign-in instructions when it is absent. Customer acknowledgments include the reference, next steps and booking disclaimer, with replies directed to the restaurant's public email (or the sender when that address is unavailable). They include no staff links or submitted message details. Phone-only inquiries receive the on-screen receipt. The receipt reflects customer email status without exposing the address. Render fixture previews without sending mail using `.venv/bin/python scripts/email_preview.py`.
 
 Apply database migrations before deploying customer acknowledgments. Existing inquiries are marked `not_requested`; upgrading does not send historical customers any email.
+
+### December 19, 2026 Santa reservation reconciliation
+
+Run `python -m flask --app app santa-report` in the deployed site's virtual environment
+with its production database configuration. Check the saved count against the staff
+inbox, including archived and spam records. The report reads homepage submissions
+only and excludes two agency checks by reference. It never changes a reservation.
+
+Use the lunch confirmed row for staff-confirmed requests and known party sizes.
+Review earlier breakfast inquiries separately for changes to the afternoon schedule.
+Repeated contacts may be revised requests or separate parties. Check them in the
+staff inbox before combining counts. Staff notification status tracks email processing
+independently of confirmation. Attendance and payments require restaurant records.

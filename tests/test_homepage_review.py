@@ -11,6 +11,32 @@ from georges_oasis.public.sitemap import PAGES
 
 
 class HomepageReviewTest(unittest.TestCase):
+    def test_santa_report_separates_tests_and_legacy_requests(self):
+        from georges_oasis.public.routes import SANTA_DATE, SANTA_OCCASION
+        breakfast = 'Breakfast with Santa & Mrs. Claus'
+        with self.app.app_context():
+            for ref, occasion, state, size in [
+                ('GO-6B5DC9E8ECDB', breakfast, 'new', 10000),
+                ('GO-9056E03B7B1E', SANTA_OCCASION, 'new', 3),
+                ('one', SANTA_OCCASION, 'confirmed', 4),
+                ('two', SANTA_OCCASION, 'cancelled', 2),
+                ('three', breakfast, 'new', None),
+                ('four', 'Birthday', 'new', 12),
+            ]:
+                db.session.add(Inquiry(reference=ref, submission_key=ref, name='Private Guest',
+                    contact_method='phone', contact_detail='private', contact_normalized='private',
+                    occasion=occasion, guest_count=size, preferred_date=SANTA_DATE,
+                    date_flexibility='Preferred date', interests=[], source_route='/', staff_state=state))
+            db.session.commit()
+        result = self.app.test_cli_runner().invoke(args=['santa-report'])
+        self.assertEqual(result.exit_code, 0, result.exception)
+        self.assertIn('Saved: 5 | Tests excluded: 2', result.output)
+        self.assertIn('confirmed: 1 requests, 4 known guests', result.output)
+        self.assertIn('cancelled: 1 requests, 2 known guests', result.output)
+        self.assertIn('new: 1 requests, 0 known guests, 1 missing', result.output)
+        self.assertIn('Repeated active contacts to review: 1', result.output)
+        self.assertNotIn('private', result.output.lower())
+
     def setUp(self):
         self.app = create_app({'TESTING': True, 'SQLALCHEMY_DATABASE_URI': 'sqlite://'})
         with self.app.app_context():
